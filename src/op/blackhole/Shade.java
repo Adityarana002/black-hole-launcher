@@ -555,9 +555,11 @@ public final class Shade extends AccessibilityService {
     private long hidAt;
 
     /** One that comes to the front again after ours covered it means to be there: don't fight it. */
-    private boolean shows(String p) {
+    private boolean shows(String p, String cls) {
         long t = SystemClock.uptimeMillis();
-        if (over(p) || !shut()) return true;
+        if (!shut()) return true;
+        if (inner(p, cls)) return false;
+        if (over(p)) return true;
         if (p.equals(hid) && t - hidAt > 1500 && t - hidAt < 30000) return true;
         if (!p.equals(hid) || t - hidAt >= 30000) { hid = p; hidAt = t; }
         return false;
@@ -579,6 +581,23 @@ public final class Shade extends AccessibilityService {
             overs.put(p, b);
         }
         return b;
+    }
+
+    private final Map<String, Boolean> inners = new HashMap<>();
+
+    /** The ordinary page of a camera app. Only its page for a locked phone can lie over the lock screen. Apps that may ring, and pages we can't look up, never count. */
+    private boolean inner(String p, String cls) {
+        return inners.computeIfAbsent(p + "/" + cls, k -> {
+            try {
+                android.content.pm.PackageManager m = getPackageManager();
+                android.content.pm.PackageInfo i = m.getPackageInfo(p, android.content.pm.PackageManager.GET_PERMISSIONS);
+                if (i.applicationInfo.targetSdkVersion < 29 || i.requestedPermissions != null && java.util.Arrays.asList(i.requestedPermissions).contains("android.permission.USE_FULL_SCREEN_INTENT")) return false;
+                if ((m.getActivityInfo(new android.content.ComponentName(p, cls), 0).flags & 0x800000) != 0) return false;
+                List<android.content.pm.ResolveInfo> l = m.queryIntentActivities(new Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE).setPackage(p), 0);
+                for (android.content.pm.ResolveInfo x : l) if (x.activityInfo.name.equals(cls) || cls.equals(x.activityInfo.targetActivity)) return false;
+                return !l.isEmpty();
+            } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return false; }
+        });
     }
 
     /** The Home key, or a gesture we didn't catch, can put Android's own lock screen in front. Ours comes back then, unless a PIN is being typed or an alarm, a call or the camera is there. */
@@ -674,7 +693,7 @@ public final class Shade extends AccessibilityService {
             now = null;
             return;
         }
-        if (!p.equals("com.android.systemui") && !p.equals(getPackageName()) && shows(p)) appAt = SystemClock.uptimeMillis();
+        if (!p.equals("com.android.systemui") && !p.equals(getPackageName()) && shows(p, cls)) appAt = SystemClock.uptimeMillis();
         if (isApp(p) || p.equals(getPackageName())) asked++;
         /* Our own app with the settings is an app like any other. The rest of us is not. */
         boolean hub = cls.equals(Hub.class.getName());
