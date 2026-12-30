@@ -48,8 +48,11 @@ How to give people the link:
 
 # What to show, and what to keep secret
 
-- Post text only. Don't attach any video or picture, and don't make or look for one.
-- If a subreddit requires a picture or video, tell me and suggest another one.
+- Attach only this one picture of the home screen:
+  `C:\Users\adity\.gemini\antigravity\scratch\rmx3231-unlock\launcher\play\reddit\home.png`
+- Don't attach a video or any other picture, and don't make or look for one.
+- The post needs both the picture and the full text. If a subreddit doesn't allow that, suggest another one.
+- If you can't upload the picture, stop and let me add it.
 - Don't describe or show the parts that aren't in the demo.
 
 # What kind of post I want
@@ -97,12 +100,12 @@ Even "worth it" or "keep it as a hobby" helps.
 
 1. **Search for the best subreddits.** Look for places where people talk about Android home screens and launchers, Android customisation, Android apps, small projects people made, and getting testers for Google Play. Find at least 6. You can start with r/androidapps, r/androidthemes, r/launchers and r/SideProject, but check that each one exists and is open, and look for better ones too.
 2. **Read the rules and pinned posts of each one.** Don't guess them.
-3. **Show me a table:** subreddit, members, how active it is, who's there (people who'd use the app, or people who make apps), is my post allowed, are AI-made apps allowed, are text-only posts allowed, is a download link allowed in comments, needed flair or day, needed account age or karma and whether I have it.
+3. **Show me a table:** subreddit, members, how active it is, who's there (people who'd use the app, or people who make apps), is my post allowed, are AI-made apps allowed, is a picture with text allowed, is a download link allowed in comments, needed flair or day, needed account age or karma and whether I have it.
 4. **Look at three recent posts like mine** in the best two. Tell me in two sentences what got real answers and what got ignored or removed.
 5. **Recommend one subreddit and one backup,** and say why. I want people who'd really use the app, because they decide if it's worth paying for. If another subreddit is better for the 12 testers question, name it for a later post.
-6. **Fill in the post, but don't submit it.** Show me the exact title, text and flair.
+6. **Fill in the post, but don't submit it.** Show me the exact title, text, flair and picture.
 7. **Wait for me to write "post it".** Any other answer means don't post.
-8. **Submit once.** Check that it's visible and wasn't removed, then give me the link.
+8. **Submit once.** Check that it's visible, the picture shows and it wasn't removed, then give me the link.
 9. **When I ask, read the comments** and tell me:
    - how many say worth it, and how many say hobby
    - how many like the look, and how many don't
