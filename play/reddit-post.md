@@ -1,13 +1,16 @@
-**Title:** I made a black hole home screen for Android. Keep going or scrap it?
+**Title:** I made a black hole home screen for Android. Is it worth $25 to publish it, or should it stay a hobby?
 
-There's a black hole in the middle of your home screen and your apps orbit it as planets. Tap one and it gets swallowed, then the app opens.
+This is a project I've been working on. There's a black hole in the middle of your home screen and your apps orbit it as planets. Tap one and it gets swallowed, then the app opens.
 
-I'm not a developer. It was my idea, and AI wrote the code. It runs well on my phone and I like it, but I made it, so of course I do.
+I'm not a developer. It was my idea, and AI wrote the code.
 
-Putting it on the Play Store costs me $25 and I'd need to find 12 testers, so I want some honest opinions first:
+I can't decide if I should keep it as a hobby or put it on the Play Store and try to earn a little from it. A developer account costs $25, and I'd also need 12 testers. So is it worth it?
 
 - Does it look good to you?
-- Would you pay for it? If yes, how much?
-- Should I keep going or scrap it?
+- Would you use it, and how much would you pay for it?
+- What should I work on more before I publish it?
+- If you've published an app, how did you find your 12 testers?
 
-A simple "keep going" or "scrap it" is fine too.
+There's a free demo if you want to try it on your phone (Android 10 or newer). It's only the home screen for now, because the other parts need permissions that are harder to set up. Comment with your phone model and I'll send you the link.
+
+Even "worth it" or "keep it as a hobby" helps.
