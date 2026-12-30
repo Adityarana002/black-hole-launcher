@@ -1,6 +1,6 @@
 // node helper/build.mjs : builds out/black-hole-helper.apk, signed with Android's public test key. Only for the C11.
 import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';import {fileURLToPath} from 'url';
-const A=path.dirname(fileURLToPath(import.meta.url)),R=path.dirname(A),SDK='C:/Users/adity/OP/android/sdk',BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar',T=R+'/tmp/h';
+const A=path.dirname(fileURLToPath(import.meta.url)),R=path.dirname(A),SDK=(process.env.BLACKHOLE_SDK||R+'/sdk'),BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar',T=R+'/tmp/h';
 const JDK=fs.readdirSync('C:/Program Files/Java').filter(n=>/^jdk/.test(n)).map(n=>'C:/Program Files/Java/'+n).pop();
 const run=(e,a)=>execFileSync(e,a,{stdio:['ignore','pipe','inherit'],windowsHide:true}).toString(),java=n=>JDK+'/bin/'+n+'.exe',walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]),sg=BT+'/lib/apksigner.jar';
 fs.rmSync(T,{recursive:true,force:true});for(const d of['classes','dex','gen'])fs.mkdirSync(T+'/'+d,{recursive:true});

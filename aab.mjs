@@ -2,7 +2,7 @@
 // Same app as "node build.mjs --friends" (Home only). The version code comes from version.json, which this never changes: Play wants a higher one for every upload.
 import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';import {fileURLToPath} from 'url';
 const VERSION_NAME='1.0',TARGET='36',MIN='29',BUNDLETOOL='1.18.1'; // BUNDLETOOL is the bundletool release whose rules Play should follow for this bundle
-const A=path.dirname(fileURLToPath(import.meta.url)).replaceAll('\\','/'),SDK='C:/Users/adity/OP/android/sdk',BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar',T=A+'/tmp/aab',S=T+'/bundle',B=S+'/base',OUT=A+'/out/black-hole-play.aab',KS=A+'/key/sign.p12',PW=A+'/key/sign.txt';
+const A=path.dirname(fileURLToPath(import.meta.url)).replaceAll('\\','/'),SDK=(process.env.BLACKHOLE_SDK||A+'/sdk'),BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar',T=A+'/tmp/aab',S=T+'/bundle',B=S+'/base',OUT=A+'/out/black-hole-play.aab',KS=A+'/key/sign.p12',PW=A+'/key/sign.txt';
 const JDK=process.env.JAVA_HOME||fs.readdirSync('C:/Program Files/Java').filter(n=>/^jdk/.test(n)).map(n=>'C:/Program Files/Java/'+n).pop();
 const run=(e,a,cwd)=>execFileSync(e,a,{stdio:['ignore','pipe','inherit'],windowsHide:true,cwd}).toString(),java=n=>JDK+'/bin/'+n+'.exe',walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
 if(!fs.existsSync(KS)||!fs.existsSync(PW))throw Error('No signing key in key/. build.mjs makes it on its first run.');

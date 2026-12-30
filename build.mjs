@@ -1,6 +1,6 @@
 // Builds out/black-hole.apk without Gradle: node build.mjs [--bump] [--friends]: full is for the C11, friends is for any Android phone
 import fs from 'fs';import path from 'path';import crypto from 'crypto';import {execFileSync} from 'child_process';import {fileURLToPath} from 'url';
-const A=path.dirname(fileURLToPath(import.meta.url)),SDK='C:/Users/adity/OP/android/sdk',BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar',T=A+'/tmp/'+(process.argv.includes('--friends')?'f':'b'),OUT=A+'/out',KEY=A+'/key';
+const A=path.dirname(fileURLToPath(import.meta.url)),SDK=(process.env.BLACKHOLE_SDK||A+'/sdk'),BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar',T=A+'/tmp/'+(process.argv.includes('--friends')?'f':'b'),OUT=A+'/out',KEY=A+'/key';
 const JDK=process.env.JAVA_HOME||fs.readdirSync('C:/Program Files/Java').filter(n=>/^jdk/.test(n)).map(n=>'C:/Program Files/Java/'+n).pop();
 const run=(e,a)=>execFileSync(e,a,{stdio:['ignore','pipe','inherit'],windowsHide:true}).toString(),java=n=>JDK+'/bin/'+n+'.exe',walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
 const vf=A+'/version.json',V=fs.existsSync(vf)?JSON.parse(fs.readFileSync(vf)):{code:1};if(process.argv.includes('--bump'))V.code++;const MIN='29',FR=process.argv.includes('--friends'),NAME=FR?'black-hole-friends':'black-hole-c11';

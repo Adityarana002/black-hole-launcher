@@ -1,6 +1,6 @@
 // Made-up apps with home-drawn symbols, only for the store pictures. Never goes on Play. node play/demo/build.mjs
 import fs from 'fs';import path from 'path';import crypto from 'crypto';import {execFileSync} from 'child_process';import {fileURLToPath} from 'url';
-const D=path.dirname(fileURLToPath(import.meta.url)),A=D+'/../..',T=A+'/tmp/demo',SDK='C:/Users/adity/OP/android/sdk',BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar';
+const D=path.dirname(fileURLToPath(import.meta.url)),A=D+'/../..',T=A+'/tmp/demo',SDK=(process.env.BLACKHOLE_SDK||A+'/sdk'),BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar';
 const JDK=process.env.JAVA_HOME||fs.readdirSync('C:/Program Files/Java').filter(n=>/^jdk/.test(n)).map(n=>'C:/Program Files/Java/'+n).pop(),java=n=>JDK+'/bin/'+n+'.exe';
 const run=(e,a)=>execFileSync(e,a,{stdio:['ignore','pipe','inherit'],windowsHide:true}).toString();
 const c=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`,b=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;

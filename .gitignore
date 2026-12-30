@@ -11,3 +11,9 @@ out/
 tmp/
 # Working notes with this laptop's paths and phones
 HANDOFF.md
+# Private planning notes
+play/*.md
+play/*.html
+play/odds.mjs
+play/reddit/
+play/pictures/*.mp4
