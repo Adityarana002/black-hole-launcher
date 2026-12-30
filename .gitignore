@@ -1,0 +1,13 @@
+# Signing keys and passwords: never upload
+key/
+*.p12
+*.jks
+*.keystore
+*.pk8
+*.pem
+sign.txt
+# Built files, test pictures and backups from the phone
+out/
+tmp/
+# Working notes with this laptop's paths and phones
+HANDOFF.md
