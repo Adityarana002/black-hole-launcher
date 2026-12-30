@@ -96,7 +96,7 @@ public final class Hub extends Activity {
                 boolean lock = p.getBoolean("lock", true), rec = p.getBoolean("recent", true);
                 head("Parts");
                 list.addView(new Row(R.drawable.i_lock, "Lock screen", null, lock ? 1 : 0, false, () -> set("lock", !lock)));
-                list.addView(new Row(R.drawable.i_tiles, "Open apps", null, rec ? 1 : 0, false, () -> set("recent", !rec)));
+                if (Shade.either(this)) list.addView(new Row(R.drawable.i_tiles, "Open apps", null, rec ? 1 : 0, false, () -> set("recent", !rec)));
                 list.addView(new Row(R.drawable.i_check, "Setup", left == 0 ? "Everything is allowed" : left + " left", -1, false, () -> show("setup")));
             }
         }

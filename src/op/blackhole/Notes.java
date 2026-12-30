@@ -26,10 +26,20 @@ public final class Notes extends NotificationListenerService {
         Home h = Home.live;
         boolean news = n.isClearable() && (n.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) == 0 && seen.add(n.getKey());
         if (news && h != null) h.comet(n.getPackageName());
+        pops(n);
         tell();
     }
 
-    @Override public void onNotificationRemoved(StatusBarNotification n) { seen.remove(n.getKey()); tell(); }
+    private final java.util.Set<String> known = new java.util.HashSet<>();
+
+    private void pops(StatusBarNotification n) {
+        Notification x = n.getNotification();
+        if (!known.add(n.getKey()) && (x.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0 || (x.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+        Ranking r = new Ranking();
+        if (getCurrentRanking().getRanking(n.getKey(), r) && r.getImportance() >= android.app.NotificationManager.IMPORTANCE_HIGH && r.matchesInterruptionFilter()) Bar.aside(n.getKey(), x.fullScreenIntent != null);
+    }
+
+    @Override public void onNotificationRemoved(StatusBarNotification n) { seen.remove(n.getKey()); known.remove(n.getKey()); Bar.gone(n.getKey()); tell(); }
 
     private static void tell() { Runnable r = changed; if (r != null) r.run(); Lock l = Lock.live; if (l != null) l.notes(); Home h = Home.live; if (h != null) h.notes(); Bar.tell(); }
 

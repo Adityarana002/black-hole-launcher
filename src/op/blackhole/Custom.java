@@ -150,7 +150,7 @@ final class Custom extends FrameLayout {
         row(in, "Touch sounds", sound ? R.drawable.i_volume : R.drawable.i_mute, sound ? 1 : 0, sound, () -> { flip("sound", sound); Tones.pop(h); });
         if (Flavor.FULL) {
             row(in, "Black Hole lock screen", R.drawable.i_lock, lock ? 1 : 0, lock, () -> flip("lock", lock));
-            row(in, "Black Hole open apps", R.drawable.i_tiles, rec ? 1 : 0, rec, () -> flip("recent", rec));
+            if (Shade.either(h)) row(in, "Black Hole open apps", R.drawable.i_tiles, rec ? 1 : 0, rec, () -> flip("recent", rec));
         }
         row(in, "Put every app back in orbit", R.drawable.i_plus, -1, false, h::allBack);
         row(in, sure ? "Sure? Tap again to reset everything" : "Reset everything", R.drawable.i_rotate, -1, false, () -> { if (!sure) { sure = true; build(); return; } sure = false; h.resetAll(); });

@@ -246,6 +246,11 @@ public final class Shade extends AccessibilityService {
 
     private boolean gestures() { return android.provider.Settings.Secure.getInt(getContentResolver(), "navigation_mode", 0) == 2; }
 
+    /** Our open apps can only stand in for Android's when Android has its own and a button opens it. With swipes Android's comes, and without Android's ours always does: a switch would do nothing there. */
+    static boolean either(android.content.Context c) {
+        return android.provider.Settings.Secure.getInt(c.getContentResolver(), "navigation_mode", 0) != 2 && !c.getPackageManager().queryIntentServices(new Intent("android.intent.action.QUICKSTEP_SERVICE"), android.content.pm.PackageManager.MATCH_SYSTEM_ONLY).isEmpty();
+    }
+
     /** When Android's own launcher no longer handles the swipes, this strip does. Otherwise it stays away, so nothing happens twice. */
     private void foot() {
         boolean free = getPackageManager().queryIntentServices(new Intent("android.intent.action.QUICKSTEP_SERVICE"), android.content.pm.PackageManager.MATCH_SYSTEM_ONLY).isEmpty(), ours = free && android.provider.Settings.Secure.getInt(getContentResolver(), "navigation_mode", 0) > 0;

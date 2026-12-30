@@ -73,6 +73,23 @@ final class Bar extends View {
 
     @Override protected void onDetachedFromWindow() { super.onDetachedFromWindow(); all.remove(this); try { getContext().unregisterReceiver(heard); } catch (RuntimeException e) { /* was never on */ } }
 
+    /** While a notification pops up, Android shows its own icons up there as well. Ours make room until it is gone. */
+    private static String pop;
+    private static final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final Runnable back = () -> { pop = null; for (Bar b : new ArrayList<>(all)) b.room(1); };
+    private android.animation.ValueAnimator room;
+
+    static void aside(String key, boolean stays) { pop = key; for (Bar b : new ArrayList<>(all)) b.room(0); ui.removeCallbacks(back); ui.postDelayed(back, stays ? 60000 : 5700); }
+
+    static void gone(String key) { if (key.equals(pop)) { ui.removeCallbacks(back); ui.postDelayed(back, 350); } }
+
+    private void room(float to) {
+        if (room != null) room.cancel();
+        room = android.animation.ValueAnimator.ofFloat(getTransitionAlpha(), to).setDuration(160);
+        room.addUpdateListener(a -> setTransitionAlpha((float) a.getAnimatedValue()));
+        room.start();
+    }
+
     static void tell() { for (Bar b : new ArrayList<>(all)) b.news(); }
 
     private void news() {
