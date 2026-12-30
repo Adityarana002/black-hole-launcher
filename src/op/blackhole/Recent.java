@@ -339,6 +339,12 @@ public final class Recent extends Activity {
         private void enter(One o) {
             entered = true;
             invalidate();
+            /* The helper goes back to the very screen that was left. The icon's way in can start the app over, like when a link or a notification had opened it. */
+            if (Hand.here(Recent.this) && !o.s.pkg.equals(getPackageName())) { Hand.ask(Recent.this, "back", o.s.pkg, null, b -> { if (!Hand.ok(b)) start(o); }); return; }
+            start(o);
+        }
+
+        private void start(One o) {
             Intent go = getPackageManager().getLaunchIntentForPackage(o.s.pkg);
             try { if (go != null) { startActivity(go, ActivityOptions.makeCustomAnimation(Recent.this, 0, 0).toBundle()); return; } } catch (RuntimeException e) { /* it was removed */ }
             entered = false; grown = null;
@@ -380,7 +386,7 @@ public final class Recent extends Activity {
         @Override public boolean onTouchEvent(MotionEvent e) {
             float x = e.getX() / U, y = e.getY() / U;
             switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN: x0 = x; y0 = y; down = true; side = moved = false; held = null; base = pos; v = VelocityTracker.obtain(); v.addMovement(e); break;
+                case MotionEvent.ACTION_DOWN: x0 = x; y0 = y; down = true; side = moved = false; held = null; base = pos; if (v != null) v.recycle(); v = VelocityTracker.obtain(); v.addMovement(e); break;
                 case MotionEvent.ACTION_MOVE: if (v != null) { v.addMovement(e); move(x, y); } break;
                 default: {
                     if (v == null) return true;

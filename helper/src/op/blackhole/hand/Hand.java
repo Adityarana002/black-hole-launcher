@@ -69,6 +69,7 @@ public final class Hand extends ContentProvider {
         switch (what) {
             case "hello": return true;
             case "close": return close(a);
+            case "back": return back(a);
             case "flight": get(c.getSystemService(ConnectivityManager.class), "setAirplaneMode", "on".equals(a)); return true;
             case "data": get(c.getSystemService(android.telephony.TelephonyManager.class), "setDataEnabled", "on".equals(a)); return true;
             case "skin": return skin(c, "on".equals(a), in.getBoolean("swipes"));
@@ -100,6 +101,21 @@ public final class Hand extends ContentProvider {
             any |= (Boolean) m.getClass().getMethod("removeTask", int.class).invoke(m, t.getClass().getField("taskId").getInt(t));
         }
         return any;
+    }
+
+    /** Brings an open app back on the screen where it was left, like Android's own list does. */
+    private boolean back(String pkg) throws Exception {
+        if (pkg == null) return false;
+        Object m = Class.forName("android.app.ActivityTaskManager").getMethod("getInstance").invoke(null);
+        for (Object t : (List<?>) m.getClass().getMethod("getRecentTasks", int.class, int.class, int.class).invoke(m, 30, 2, 0)) {
+            Intent i = (Intent) t.getClass().getField("baseIntent").get(t);
+            if (i == null || i.getComponent() == null || !pkg.equals(i.getComponent().getPackageName())) continue;
+            Object s = Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null);
+            Bundle how = android.app.ActivityOptions.makeCustomAnimation(getContext(), 0, 0).toBundle();
+            int n = (Integer) Class.forName("android.app.IActivityTaskManager").getMethod("startActivityFromRecents", int.class, Bundle.class).invoke(s, t.getClass().getField("taskId").getInt(t), how);
+            return n >= 0 && n < 100;
+        }
+        return false;
     }
 
     /** Makes Black Hole the home screen, or gives the phone back to Android's own launcher together with its swipes. */

@@ -155,7 +155,7 @@ public final class Shade extends AccessibilityService {
                 float y = e.getRawY();
                 switch (e.getActionMasked()) {
                     case MotionEvent.ACTION_OUTSIDE: if (foot == null) shoot(2500); return false;
-                    case MotionEvent.ACTION_DOWN: cover(true); x0 = e.getRawX(); y0 = y; on = false; v = VelocityTracker.obtain(); v.addMovement(e); return true;
+                    case MotionEvent.ACTION_DOWN: cover(true); x0 = e.getRawX(); y0 = y; on = false; if (v != null) v.recycle(); v = VelocityTracker.obtain(); v.addMovement(e); return true;
                     case MotionEvent.ACTION_MOVE:
                         if (v != null) { MotionEvent r = MotionEvent.obtain(e); r.setLocation(e.getRawX(), y); v.addMovement(r); r.recycle(); }
                         if (!on && y - y0 > 8 * U) { on = true; shoot(600); begin(x0 < getResources().getDisplayMetrics().widthPixels / 2f); }
@@ -164,7 +164,7 @@ public final class Shade extends AccessibilityService {
                     default:
                         /* A quick flick on a busy phone can arrive as down and up alone. It is still a pull. */
                         if (y - y0 > (e.getActionMasked() == MotionEvent.ACTION_CANCEL ? 8 : on ? 1e9f : 24) * U) taken(x0 < getResources().getDisplayMetrics().widthPixels / 2f, on);
-                        else if (on) { v.computeCurrentVelocity(1000); end(v.getYVelocity() / U, e.getActionMasked() == MotionEvent.ACTION_CANCEL); }
+                        else if (on) { /* A touch can end twice, or without its start. */ float vy = 0; if (v != null) { v.computeCurrentVelocity(1000); vy = v.getYVelocity() / U; } end(vy, e.getActionMasked() == MotionEvent.ACTION_CANCEL); }
                         if (v != null) v.recycle();
                         v = null;
                         on = false;

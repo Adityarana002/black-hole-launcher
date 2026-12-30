@@ -56,7 +56,9 @@ Done on 29 December 2026:
 
 Still to do:
 
-- [ ] Run this exact version on a newer phone than the Realme C11 (Android 13). A tester's phone is fine.
+- [x] On 30 December: ran on pretend phones with Android 10, 16 and 17 and a pretend Android 11 tablet, on small, tall and folding screens, and on a tablet lying down. No crashes. Android 10 is now the oldest version it installs on.
+- [x] App search, a page for work apps, and an app list without the hole.
+- [ ] Run this exact version on one real newer phone. A tester's phone is fine.
 - [ ] Put the support email in Send feedback, and the privacy policy link in the app. Needs the email and the link from you.
 - [ ] The payment part, during the test, with one price, a look at everything before paying and "Restore purchase".
 
@@ -74,6 +76,18 @@ Cost: US$25 once. Waiting time: often a few days for the identity check, and it 
 Your legal name, country and developer email will be public. If you earn money from the app, Google shows your full address too. If you live at home and don't want that, sort it out before you turn on payments, because people report that it can't be hidden later.
 
 Make a separate email for the app. It will be on the store page.
+
+### Could you skip the 12 testers with a business account?
+
+Maybe. Checked on 30 December 2026.
+
+- Google's rule about 12 testers names personal accounts only. A volunteer expert on Google's forum says organization accounts don't need the test: [thread](https://support.google.com/googleplay/android-developer/thread/398243168).
+- An organization account needs a D-U-N-S number. Google says it is free and can take up to 30 days. Don't pay anyone for it.
+- Google's list for India accepts a Udyam certificate: [documents](https://support.google.com/googleplay/android-developer/answer/15633622?co=GENIE.CountryCode%3DIN). Udyam is free on [udyamregistration.gov.in](https://udyamregistration.gov.in/) and one person can register with Aadhaar and PAN.
+- The catch: for a business of one person, the forum experts disagree. Two answers say to use a personal account, one says to use an organization account if the business is officially registered. Google itself hasn't answered.
+- Google also asks for a business website and phone number, and the legal name and address become public.
+
+Ask Google Play support before you register or pay the $25. Don't open both account types to see which one works.
 
 ## 4. Set up payments
 

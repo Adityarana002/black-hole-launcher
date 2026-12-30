@@ -334,11 +334,13 @@ final class Parts {
     /** One app in the drawer. */
     static final class Cell extends View {
         final App app;
-        final int index;
+        /** Its place in the drawer, or -1 while a search leaves it out. */
+        int index;
         private final TextPaint t;
         private final String label;
         private final float u;
         private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private android.graphics.drawable.Drawable badge;
         private float shown = 0, word = 1, moon;
         private int moons;
 
@@ -348,7 +350,8 @@ final class Parts {
             this.index = index;
             this.t = t;
             this.u = u;
-            label = TextUtils.ellipsize(a.label, t, 82 * u, TextUtils.TruncateAt.END).toString();
+            if (a.work) { badge = c.getDrawable(R.drawable.i_work).mutate(); badge.setTint(0xff101014); }
+            label = TextUtils.ellipsize(a.plain == null || !a.work ? a.label : a.plain, t, 82 * u, TextUtils.TruncateAt.END).toString();
             setContentDescription(a.label);
             setFocusable(true);
         }
@@ -375,10 +378,18 @@ final class Parts {
             moons(k, true);
             if (b != null) {
                 if (shown < 1) { shown = Math.min(1, shown + .12f); invalidate(); }
-                p.setAlpha((int) (255 * shown));
+                p.setAlpha((int) (255 * shown * (app.paused ? .4f : 1)));
                 k.drawBitmap(b, 42 * u - b.getWidth() / 2f, 42 * u - b.getHeight() / 2f, p);
             }
             moons(k, false);
+            if (badge != null) {
+                p.setAntiAlias(true);
+                p.setColor(app.paused ? 0xff8a8f9a : Style.accent);
+                k.drawCircle(60 * u, 58 * u, 8.5f * u, p);
+                p.setColor(-1);
+                badge.setBounds(Math.round(54.5f * u), Math.round(52.5f * u), Math.round(65.5f * u), Math.round(63.5f * u));
+                badge.draw(k);
+            }
             t.setAlpha(Math.round(255 * word));
             k.drawText(label, 42 * u, 78 * u - (t.ascent() + t.descent()) / 2, t);
             t.setAlpha(255);

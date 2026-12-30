@@ -899,9 +899,12 @@ final class Panel extends FrameLayout {
         private final Drawable d;
         private final float size;
         Icon(Context c, int id, float size) { this(c, c.getResources().getDrawable(id, null).mutate(), size); d.setTint(-1); }
-        Icon(Context c, Drawable d, float size) { super(c); this.d = d; this.size = size; }
+        Icon(Context c, Drawable d, float size) { super(c); this.d = d; this.size = size; u = Geo.screen(c)[0]; }
+        private float u;
+        /** For a page that has its own scale. */
+        Icon unit(float u) { this.u = u; return this; }
         void tint(int c) { d.setTint(c); invalidate(); }
-        @Override protected void onDraw(Canvas c) { float u = getResources().getDisplayMetrics().widthPixels / 360f, s = Math.min(size * u, Math.min(getWidth(), getHeight())) / 2, x = getWidth() / 2f, y = getHeight() / 2f; d.setBounds(Math.round(x - s), Math.round(y - s), Math.round(x + s), Math.round(y + s)); d.draw(c); }
+        @Override protected void onDraw(Canvas c) { float s = Math.min(size * u, Math.min(getWidth(), getHeight())) / 2, x = getWidth() / 2f, y = getHeight() / 2f; d.setBounds(Math.round(x - s), Math.round(y - s), Math.round(x + s), Math.round(y + s)); d.draw(c); }
     }
 
     /* ===== Brightness: a ring round the hole, or a slim bar above or below it ===== */

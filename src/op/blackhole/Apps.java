@@ -37,7 +37,7 @@ import java.util.concurrent.ExecutorService;
 
 /** The list of apps. Everything slow happens on one quiet thread, and finished pictures are kept on disk. */
 final class Apps extends LauncherApps.Callback {
-    static final int LOGO = 86, LOOKS = 7;
+    static final int LOGO = 86, LOOKS = 8;
     interface Ready { void apps(List<App> list, List<String> first); }
 
     private final Context c;
@@ -58,10 +58,16 @@ final class Apps extends LauncherApps.Callback {
         dir = new File(this.c.getCacheDir(), "planets");
         dir.mkdirs();
         la.registerCallback(this, ui);
+        /* Android says nothing through the callback when a work profile comes, goes, unlocks or is paused. */
+        android.content.IntentFilter f = new android.content.IntentFilter();
+        for (String s : new String[]{Intent.ACTION_MANAGED_PROFILE_ADDED, Intent.ACTION_MANAGED_PROFILE_REMOVED, Intent.ACTION_MANAGED_PROFILE_AVAILABLE, Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE, Intent.ACTION_MANAGED_PROFILE_UNLOCKED, "android.intent.action.PROFILE_ADDED", "android.intent.action.PROFILE_REMOVED"}) f.addAction(s);
+        this.c.registerReceiver(profiles, f);
         work.execute(this::load);
     }
 
-    void close() { ui.removeCallbacksAndMessages(null); la.unregisterCallback(this); work.shutdown(); }
+    private final android.content.BroadcastReceiver profiles = new android.content.BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { soon(); } };
+
+    void close() { try { c.unregisterReceiver(profiles); } catch (RuntimeException e) { /* already gone */ } ui.removeCallbacksAndMessages(null); la.unregisterCallback(this); work.shutdown(); }
 
     /** Several changes often come at once, like after an update, so wait a moment first. */
     private void soon() { ui.removeCallbacks(again); ui.postDelayed(again, 350); }
@@ -76,6 +82,7 @@ final class Apps extends LauncherApps.Callback {
         try {
             List<App> out = new ArrayList<>();
             Set<String> seen = new HashSet<>();
+            android.os.UserManager users = c.getSystemService(android.os.UserManager.class);
             for (UserHandle u : la.getProfiles()) for (LauncherActivityInfo i : la.getActivityList(null, u)) {
                 boolean mine = u.equals(me);
                 ComponentName n = i.getComponentName();
@@ -86,7 +93,8 @@ final class Apps extends LauncherApps.Callback {
                 try { stamp = c.getPackageManager().getPackageInfo(n.getPackageName(), 0).lastUpdateTime; } catch (PackageManager.NameNotFoundException e) { /* it was just removed */ }
                 String plain = String.valueOf(i.getLabel()).trim(), label = mine ? plain : String.valueOf(c.getPackageManager().getUserBadgedLabel(plain, u)).trim();
                 /* Android says "Work" in front of a work app, but nothing for a second copy of an app. */
-                if (!mine && label.equals(plain)) label = plain + " 2";
+                boolean job = !mine && !label.equals(plain), off = job && users.isQuietModeEnabled(u);
+                if (!mine && !job) label = plain + " 2";
                 App a = known.get(key);
                 if (a == null || a.stamp != stamp || !a.label.equals(label)) {
                     a = new App();
@@ -98,6 +106,9 @@ final class Apps extends LauncherApps.Callback {
                     try { read(a, i.getIcon(0)); } catch (RuntimeException | OutOfMemoryError e) { a.look = Look.from(new int[]{0xff8a8f9a}, a.label); }
                     known.put(key, a);
                 }
+                a.work = job;
+                a.paused = off;
+                a.plain = plain.isEmpty() ? a.label : plain;
                 out.add(a);
             }
             known.keySet().retainAll(seen);
@@ -257,6 +268,27 @@ final class Apps extends LauncherApps.Callback {
             File f = file(a, place, size);
             try (FileOutputStream o = new FileOutputStream(f)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); } catch (java.io.IOException e) { f.delete(); }
         });
+    }
+
+    /** The key that pauses work apps, or turns them on again. It looks like an app and stands in the Work view. Null if this phone can't. */
+    App key(List<App> all) {
+        if (android.os.Build.VERSION.SDK_INT < 28) return null;
+        for (App w : all) if (w.work) {
+            App a = new App();
+            a.key = w.paused ? "!on" : "!off";
+            a.name = new ComponentName("op.blackhole.work", a.key);
+            a.user = w.user;
+            a.label = a.plain = w.paused ? "Turn on" : "Pause";
+            Drawable d = c.getDrawable(w.paused ? R.drawable.i_power : R.drawable.i_minus);
+            try { read(a, d); } catch (RuntimeException | OutOfMemoryError e) { a.look = Look.from(new int[]{0xff8a8f9a}, a.label); }
+            return a;
+        }
+        return null;
+    }
+
+    boolean pause(App key) {
+        if (android.os.Build.VERSION.SDK_INT < 28) return false;
+        try { c.getSystemService(android.os.UserManager.class).requestQuietModeEnabled(key.key.equals("!off"), key.user); return true; } catch (RuntimeException e) { return false; }
     }
 
     boolean open(App a, Rect from, Bundle how) {

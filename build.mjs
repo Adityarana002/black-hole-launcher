@@ -3,7 +3,7 @@ import fs from 'fs';import path from 'path';import crypto from 'crypto';import {
 const A=path.dirname(fileURLToPath(import.meta.url)),SDK='C:/Users/adity/OP/android/sdk',BT=SDK+'/build-tools',JAR=SDK+'/platform/android.jar',T=A+'/tmp/'+(process.argv.includes('--friends')?'f':'b'),OUT=A+'/out',KEY=A+'/key';
 const JDK=process.env.JAVA_HOME||fs.readdirSync('C:/Program Files/Java').filter(n=>/^jdk/.test(n)).map(n=>'C:/Program Files/Java/'+n).pop();
 const run=(e,a)=>execFileSync(e,a,{stdio:['ignore','pipe','inherit'],windowsHide:true}).toString(),java=n=>JDK+'/bin/'+n+'.exe',walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
-const vf=A+'/version.json',V=fs.existsSync(vf)?JSON.parse(fs.readFileSync(vf)):{code:1};if(process.argv.includes('--bump'))V.code++;const MIN='26',FR=process.argv.includes('--friends'),NAME=FR?'black-hole-friends':'black-hole-c11';
+const vf=A+'/version.json',V=fs.existsSync(vf)?JSON.parse(fs.readFileSync(vf)):{code:1};if(process.argv.includes('--bump'))V.code++;const MIN='29',FR=process.argv.includes('--friends'),NAME=FR?'black-hole-friends':'black-hole-c11';
 fs.rmSync(T,{recursive:true,force:true});for(const d of[T+'/classes',T+'/gen',T+'/dex',OUT,KEY])fs.mkdirSync(d,{recursive:true});
 fs.mkdirSync(T+'/gen/op/blackhole',{recursive:true});fs.writeFileSync(T+'/gen/op/blackhole/Flavor.java','package op.blackhole;\n\nfinal class Flavor { static final boolean FULL = '+!FR+'; }\n');
 let man=fs.readFileSync(A+'/AndroidManifest.xml','utf8');if(FR)man=man.replace(/<!--FULL-->[\s\S]*?<!--\/FULL-->/g,'');fs.writeFileSync(T+'/AndroidManifest.xml',man);

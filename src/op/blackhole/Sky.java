@@ -100,7 +100,35 @@ final class Sky extends GLSurfaceView implements GLSurfaceView.Renderer {
         super(c);
         this.geo = geo;
         setEGLContextClientVersion(3);
-        setEGLConfigChooser(8, 8, 8, 0, 0, 0);
+        /* A phone whose graphics are too old, or that has no such screen, gets whatever it can do instead of a crash. onSurfaceCreated then says it can't draw the hole. */
+        setEGLConfigChooser((egl, d) -> {
+            for (int[] want : new int[][]{{8, 0x40}, {8, 4}, {5, 0x40}, {5, 4}}) {
+                EGLConfig[] all = new EGLConfig[64];
+                int[] n = {0};
+                int[] ask = {0x3024, want[0], 0x3023, want[0], 0x3022, want[0], 0x3040, want[1], 0x3038};
+                if (!egl.eglChooseConfig(d, ask, all, 64, n) || n[0] < 1) continue;
+                /* The plainest one: no depth, no stencil, no see-through part where there is a choice. */
+                EGLConfig best = null;
+                int least = Integer.MAX_VALUE;
+                int[] v = {0};
+                for (int i = 0; i < Math.min(64, n[0]); i++) {
+                    int sum = 0;
+                    for (int k : new int[]{0x3024, 0x3021, 0x3025, 0x3026, 0x3031}) sum += egl.eglGetConfigAttrib(d, all[i], k, v) ? v[0] : 99;
+                    if (sum < least) { least = sum; best = all[i]; }
+                }
+                return best;
+            }
+            throw new IllegalArgumentException("no screen to draw on");
+        });
+        setEGLContextFactory(new EGLContextFactory() {
+            @Override public javax.microedition.khronos.egl.EGLContext createContext(javax.microedition.khronos.egl.EGL10 egl, javax.microedition.khronos.egl.EGLDisplay d, EGLConfig f) {
+                for (int v = 3; ; v--) {
+                    javax.microedition.khronos.egl.EGLContext c = egl.eglCreateContext(d, f, javax.microedition.khronos.egl.EGL10.EGL_NO_CONTEXT, new int[]{0x3098, v, 0x3038});
+                    if (v == 2 || c != null && c != javax.microedition.khronos.egl.EGL10.EGL_NO_CONTEXT) return c;
+                }
+            }
+            @Override public void destroyContext(javax.microedition.khronos.egl.EGL10 egl, javax.microedition.khronos.egl.EGLDisplay d, javax.microedition.khronos.egl.EGLContext c) { egl.eglDestroyContext(d, c); }
+        });
         setPreserveEGLContextOnPause(true);
         setRenderer(this);
         setRenderMode(RENDERMODE_WHEN_DIRTY);
@@ -183,6 +211,8 @@ final class Sky extends GLSurfaceView implements GLSurfaceView.Renderer {
     @Override public void onSurfaceCreated(GL10 gl, EGLConfig config) {
         try {
             broken = false;
+            String v = glGetString(GL_VERSION);
+            if (v == null || v.startsWith("OpenGL ES 2") || v.startsWith("OpenGL ES-C")) throw new IOException("it only has " + v);
             int[] b = new int[3];
             glGenBuffers(3, b, 0);
             quadBuf = b[0]; starBuf = b[1]; dynBuf = b[2];

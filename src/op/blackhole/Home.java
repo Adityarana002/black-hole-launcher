@@ -136,9 +136,9 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         sub.setVisibility(View.INVISIBLE);
         sub.setOnClickListener(v -> { if (Shade.live != null) Shade.live.open(true); });
         hint = text(15, Style.plain, Style.muted);
-        hint.setText("Drag an app onto the orbit");
-        put(hint, 30, 57 + geo.pad, 300, 22);
+        put(hint, 30, 108 + geo.pad, 300, 22);
         hint.setAlpha(0);
+        finder();
         stats = new Fx.Stats(this, geo, U);
         root.addView(stats, new FrameLayout.LayoutParams(-1, -1));
         core = put(new View(this), 150, geo.ch - 30, 60, 60);
@@ -198,7 +198,9 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         menu.setClipToOutline(true);
         menu.setVisibility(View.INVISIBLE);
         root.addView(menu, new FrameLayout.LayoutParams(Math.round(208 * U), -2));
-        setContentView(root, new FrameLayout.LayoutParams(Math.round(360 * U), -1, Gravity.CENTER_HORIZONTAL));
+        FrameLayout wide = new Sides(this);
+        wide.addView(root, new FrameLayout.LayoutParams(Math.round(360 * U), -1, Gravity.CENTER_HORIZONTAL));
+        setContentView(wide);
         Style.focus(root);
         live = this;
         for (int i = 0; i < 2; i++) orbits[i].load(getPreferences(MODE_PRIVATE).getString(i == 0 ? "orbit" : "orbit2", null));
@@ -265,6 +267,10 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         name.setTextColor(-1);
         appsName.setTextColor(-1);
         hint.setTextColor(Style.muted);
+        find.setBackground(pill(21));
+        find.setHintTextColor(Style.muted);
+        findX.tint(Style.muted);
+        sides(hasWork);
         for (Panel.Icon a : arrows) a.tint(Style.muted);
         clock.sweep();
         TextView[] t = {name, appsName};
@@ -914,7 +920,7 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
             t.setTextSize(100);
             float widest = 0;
             int letters = 1;
-            for (App a : all) { float w = t.measureText(a.label) / 100; if (w > widest) { widest = w; letters = a.label.length(); } }
+            for (App a : all) { String n = a.work ? a.plain : a.label; float w = t.measureText(n) / 100; if (w > widest) { widest = w; letters = n.length(); } }
             float z = Geo.clamp(80 / Math.max(.1f, widest), 12, 14);
             t.setTextSize(z * U);
             t.setLetterSpacing(Geo.clamp((81 / z - widest) / letters, -.061f, 0));
@@ -922,8 +928,16 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         t.setColor(0xffffffff);
         t.setTextAlign(Paint.Align.CENTER);
         int size = Math.round(84 * U), under = root.indexOfChild(bin);
-        for (int i = 0; i < all.size(); i++) {
-            App a = all.get(i);
+        App key = list.key(all);
+        hasWork = false;
+        for (App a : all) hasWork |= a.work;
+        if (!hasWork) atWork = false;
+        sides(hasWork);
+        /* The drawer also shows the key that pauses work. The ring never does. */
+        List<App> every = new ArrayList<>(all);
+        if (key != null) { if (key.key.equals("!on")) every.add(0, key); else every.add(key); }
+        for (int i = 0; i < every.size(); i++) {
+            App a = every.get(i);
             Parts.Cell c = new Parts.Cell(this, a, i, t, U);
             c.setOnClickListener(v -> tapCell(c));
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(size, Math.round(98 * U));
@@ -939,11 +953,120 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
                 ui.post(() -> { if (b != null) show(a, place, b); else sky.bake(a, place, size, n -> { show(a, place, n); list.save(a, place, size, n); }); });
             });
         }
-        pages = Math.max(1, (all.size() + geo.per - 1) / geo.per);
+        seek();
+    }
+
+    /* ===== Finding an app by name ===== */
+
+    private android.widget.EditText find;
+    private Panel.Icon findX;
+    private String sought = "";
+
+    /** The drawer shows the phone's own apps, or the work apps once the briefcase is tapped. */
+    private boolean hasWork, atWork;
+    private Panel.Icon job;
+
+    /** Makes room for the briefcase next to the search bar. */
+    private void sides(boolean room) {
+        int w = Math.round((room ? 254 : 304) * U);
+        if (find.getLayoutParams().width != w) { find.getLayoutParams().width = w; find.requestLayout(); }
+        findX.setTranslationX(room ? -50 * U : 0);
+        job.setContentDescription(atWork ? "Show personal apps" : "Show work apps");
+        GradientDrawable g = pill(21);
+        if (atWork) g.setColor(Style.accent);
+        job.setBackground(g);
+        job.tint(atWork ? 0xff101014 : Style.muted);
+    }
+
+    private void finder() {
+        job = put(new Panel.Icon(this, R.drawable.i_work, 20), 290, 41 + geo.pad, 42, 42);
+        job.setAlpha(0);
+        job.setOnClickListener(v -> { atWork = !atWork; buzz(HapticFeedbackConstants.CLOCK_TICK); page = pageTo = pageV = 0; if (!sought.isEmpty()) find.setText(""); quiet(); sides(true); seek(); });
+        find = put(new android.widget.EditText(this), 28, 41 + geo.pad, 304, 42);
+        find.setHint("Search apps");
+        find.setTypeface(Style.plain);
+        find.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 15 * U * Math.min(1.2f, getResources().getConfiguration().fontScale));
+        find.setTextColor(-1);
+        find.setHintTextColor(Style.muted);
+        find.setSingleLine();
+        find.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        find.setPadding(Math.round(44 * U), 0, Math.round(46 * U), 0);
+        find.setBackground(pill(21));
+        find.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_FILTER);
+        find.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        /* Until it is tapped it takes no focus, or the keyboard would come up by itself. */
+        find.setFocusableInTouchMode(false);
+        find.setAlpha(0);
+        find.setOnClickListener(v -> {
+            if (find.isFocused()) return;
+            find.setFocusableInTouchMode(true);
+            find.requestFocus();
+            getSystemService(android.view.inputmethod.InputMethodManager.class).showSoftInput(find, 0);
+        });
+        find.setOnEditorActionListener((v, id, k) -> {
+            if (k != null && k.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
+            if (!sought.isEmpty()) for (Parts.Cell c : cells) if (c.index == 0) { quiet(); tapCell(c); return true; }
+            quiet();
+            return true;
+        });
+        find.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence t, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence t, int a, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable t) { String q = bare(t.toString()); if (!q.equals(sought)) { sought = q; page = pageTo = pageV = 0; seek(); } }
+        });
+        Panel.Icon glass = put(new Panel.Icon(this, R.drawable.i_search, 18), 32, 42 + geo.pad, 40, 40);
+        glass.tint(Style.muted);
+        glass.setAlpha(0);
+        glass.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        findGlass = glass;
+        findX = put(new Panel.Icon(this, R.drawable.i_plus, 18), 288, 40 + geo.pad, 44, 44);
+        findX.setRotation(45);
+        findX.tint(Style.muted);
+        findX.setAlpha(0);
+        findX.setContentDescription("Clear search");
+        findX.setOnClickListener(v -> find.setText(""));
+    }
+
+    private Panel.Icon findGlass;
+
+    /** Small letters without accents, so "cafe" finds "Café". */
+    private static String bare(String t) { return java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replaceAll("\\p{InCombiningDiacriticalMarks}+", "").toLowerCase(java.util.Locale.ROOT).trim(); }
+
+    /** How well a name fits: 0 starts with it, 1 a later word does, 2 it is somewhere inside, 3 the first letters of the words, -1 not at all. */
+    static int fits(String name, String q) {
+        String n = bare(name);
+        if (n.startsWith(q)) return 0;
+        String[] w = n.split("[^\\p{L}\\p{M}\\p{N}]+");
+        StringBuilder first = new StringBuilder();
+        for (String x : w) { if (x.startsWith(q)) return 1; if (!x.isEmpty()) first.append(x.charAt(0)); }
+        return n.contains(q) || n.replace(" ", "").contains(q.replace(" ", "")) ? 2 : q.length() > 1 && first.toString().startsWith(q) ? 3 : -1;
+    }
+
+    /** Gives every app its place: the best fits first, the rest out of the way. */
+    private void seek() {
+        int n = 0;
+        if (sought.isEmpty()) for (Parts.Cell c : cells) c.index = c.app.work == atWork && c.app.key.charAt(0) != '!' || atWork && c.app.key.charAt(0) == '!' ? n++ : -1;
+        else {
+            int[] fit = new int[cells.size()];
+            for (int i = 0; i < fit.length; i++) { App a = cells.get(i).app; fit[i] = a.key.charAt(0) == '!' ? -1 : fits(a.work ? a.plain : a.label, sought); if (fit[i] < 0 && a.work) fit[i] = fits(a.label, sought); cells.get(i).index = -1; }
+            for (int k = 0; k < 4; k++) for (int i = 0; i < fit.length; i++) if (fit[i] == k) cells.get(i).index = n++;
+        }
+        hint.setText(n == 0 && !sought.isEmpty() ? "No app with that name" : "");
+        pages = Math.max(1, (n + geo.per - 1) / geo.per);
         dots.count = pages;
+        dots.invalidate();
         pageTo = Math.min(pageTo, pages - 1);
+        cellsOpen = -1;
         placeCells();
         poke(true);
+    }
+
+    /** Puts the keyboard away. */
+    private void quiet() {
+        if (find == null || !find.isFocused()) return;
+        getSystemService(android.view.inputmethod.InputMethodManager.class).hideSoftInputFromWindow(find.getWindowToken(), 0);
+        find.setFocusableInTouchMode(false);
+        find.clearFocus();
     }
 
     private void show(App a, int place, Bitmap b) {
@@ -993,7 +1116,7 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
             float r = 120 * Math.min(3, Geo.ringScale(z)) * U, x = 180 * U, y = geo.ch * U;
             hole.setBounds(Math.round(x - r), Math.round(y - r), Math.round(x + r), Math.round(y + r));
             hole.draw(c);
-            for (Orbit.Slot s : orbit.slots) if (!s.hidden && !s.gap) app(c, Home.this.app(s), s.x, s.y, s.r, ringA * (1 - .5f * s.aim));
+            for (Orbit.Slot s : orbit.slots) if (!s.hidden && !s.gap) app(c, Home.this.app(s), s.x, s.y, s.r, ringB * (1 - .5f * s.aim));
             for (Fall f : falls) { float k = Geo.clamp(f.t / f.d, 0, 1), m = f.back ? (1 - k) * (1 - k) : k; app(c, f.app, f.x + (180 - f.x) * m, f.y + (geo.ch - f.y) * m, f.r * (1 - m), 1); }
             if (dragging) app(c, dragApp, Home.this.x, Home.this.y, 30, 1);
         }
@@ -1013,7 +1136,9 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
 
     private void tapCell(Parts.Cell c) {
         if (away != null || clockAway) return;
+        if (c.app.key.charAt(0) == '!') { buzz(HapticFeedbackConstants.KEYBOARD_TAP); if (!list.pause(c.app)) Toast.makeText(this, "Android didn't allow that", Toast.LENGTH_SHORT).show(); return; }
         awayCell = c;
+        quiet();
         launch(c.app, geo.cellX(c.index % geo.per) , geo.cellY(c.index) - 11, 21);
     }
 
@@ -1108,22 +1233,27 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
             else if (Math.abs(openTo - open) > .001f || Math.abs(openV) > .01f) { for (int i = 0; i < 4; i++) { float d = dt / 4; openV += ((openTo - open) * 210 - openV * 27) * d; open += openV * d; } off = 9; }
             else { open = openTo; openV = 0; }
             /* Closed: the next time it starts at the first page again, however it is opened. */
-            if (openTo == 0 && open < .02f) page = pageTo = pageV = 0;
+            if (openTo == 0 && open < .02f) { page = pageTo = pageV = 0; if (!sought.isEmpty()) find.setText(""); if (atWork) { atWork = false; sides(hasWork); seek(); } }
         } else off = 9;
         if (!paging) {
             if (still) { page = pageTo; pageV = 0; }
             else if (Math.abs(pageTo - page) > .0006f || Math.abs(pageV) > .004f) { for (int i = 0; i < 4; i++) { float d = dt / 4; pageV += ((pageTo - page) * 190 - pageV * 23) * d; page += pageV * d; } off = 9; }
             else { page = pageTo; pageV = 0; }
         } else off = 9;
+        if (openTo == 0) quiet();
+        float up = dragging || leaving && openTo > 0 ? 1 : 0;
+        if (Math.abs(up - lifted) > .004f) { lifted += (up - lifted) * (still ? 1 : Math.min(1, dt * 11)); cellsOpen = -1; off = 9; } else if (lifted != up) { lifted = up; cellsOpen = -1; }
         placeCells();
-        /* the hole */
+        /* the hole. The drawer has no room for it: it goes far away, and comes back when an app is picked up for the ring or falls in. */
+        float list = Geo.smooth(open) * (1 - lifted);
         boolean gone = leaving && falls.isEmpty();
-        float want = gone ? 4600 : statsOn ? 430 : geo.homeZ + (geo.appsZ - geo.homeZ) * Geo.smooth(open);
+        float want = gone ? 4600 : statsOn ? 430 : geo.homeZ + (2 - geo.homeZ) * list;
         if (fx.boot >= 0 && fx.boot < .7f) { z = 2; zv = 0; want = 2; }
         else if (fx.dive >= 0) { fx.dive += dt / 1.25f; z = (float) (geo.homeZ * Math.pow(4590 / geo.homeZ, Geo.smooth(fx.dive))); zv = 0; want = z; off = 9; if (fx.dive >= 1) { arrive(); want = geo.homeZ; } }
         else if (arrive > 0) { zv = 0; off = 9; }
         else if (gone || still || z > 700) { z += (want - z) * (still ? 1 : 1 - (float) Math.exp(-dt * (gone ? 5.5f : 7))); zv = 0; }
         else for (int i = 0; i < 4; i++) { float d = dt / 4; zv += ((want - z) * 150 - zv * 20) * d; z += zv * d; }
+        if (z < 2) { z = 2; zv = 0; }
         off += Math.abs(want - z) + Math.abs(zv) * .05f;
         boolean falling = false;
         for (Fall f : falls) if (!f.back && f.t > 0) falling = true;
@@ -1167,7 +1297,8 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         s.y = geo.ch + z * .055f;
         s.len = len;
         if (Math.abs(ra - ringA) < .02f) ringA = ra;
-        s.ring = ringA;
+        ringB = ringA * (1 - Geo.clamp(list * 1.6f, 0, 1));
+        s.ring = ringB;
         s.ringOn = onRing ? 1 : 0;
         s.angle = orbit.angle;
         s.sky = fx.boot >= 0 && fx.boot < .6f ? 0 : Geo.clamp(1.4f - z / 1000, 0, 1);
@@ -1200,9 +1331,9 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
             b.x = at[0];
             b.y = at[1];
             b.r = 22 * size * (1 + .24f * (float) Math.pow(Math.max(0, Math.cos(Geo.wrap(ang - Geo.AF))), 18)) * (.35f + .65f * b.grow) * (.45f + .55f * Math.min(1, ss)) * (float) Math.max(1, Math.pow(ss, .6)) * b.press * (1 - .4f * b.aim);
-            if (a == null || b.hidden || b.gap) continue;
+            if (a == null || b.hidden || b.gap || ringB < .01f) continue;
             Scene.Ball o = ball(s, a, b.x, b.y, b.r, sn);
-            o.alpha = ringA * (1 - .5f * b.aim);
+            o.alpha = ringB * (1 - .5f * b.aim);
             o.dim = (.58f + .42f * (sn + 1) / 2) * b.shade;
             o.icon = b.icon;
             o.turn = spin + orbit.angle * 1.6f;
@@ -1247,7 +1378,12 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         fade(galaxy, home * under);
         fade(appsName, home * under);
         fade(sub, sub.length() == 0 ? 0 : home * dimmed);
-        fade(hint, dragging ? 0 : Geo.clamp(open * 2 - 1, 0, 1) * ringA);
+        float seen = dragging ? 0 : Geo.clamp(open * 2 - 1, 0, 1) * ringA;
+        fade(hint, seen);
+        fade(find, seen);
+        fade(findGlass, seen);
+        fade(findX, sought.isEmpty() ? 0 : seen);
+        fade(job, hasWork ? seen : 0);
         if (open > .02f && energy > .02f) for (Parts.Cell c : cells) if (c.getVisibility() == View.VISIBLE) { Integer m = moons.get(c.app.name.getPackageName()); c.moons(m == null ? 0 : m, moon); }
         fade(dots, Geo.clamp(open * 2 - 1, 0, 1) * ringA);
         for (int i = 0; i < 2; i++) if (arrows[i].getVisibility() != View.GONE) fade(arrows[i], (pages < 2 ? 0 : i == 0 ? pageTo > 0 ? 1 : .25f : pageTo < pages - 1 ? 1 : .25f) * Geo.clamp(open * 2 - 1, 0, 1) * ringA);
@@ -1276,11 +1412,16 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
             places[i].setTranslationX((b.x - 180) * U);
             places[i].setTranslationY((b.y - geo.cy) * U);
             places[i].setContentDescription(a == null ? null : a.label);
-            places[i].setImportantForAccessibility(a != null ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            places[i].setImportantForAccessibility(a != null && openTo == 0 ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
     }
 
     private int every;
+    /** How far the ring has come back into the open drawer, to put an app on it. */
+    private float lifted;
+    /** How clearly the ring shows now: not at all in the open drawer. */
+    private float ringB = 1;
+
     private float dimmed = 1, cellsOpen = -1, cellsPage = -1;
 
     /** Apps fly out of the galaxy to their places, and slide with the page. */
@@ -1289,8 +1430,9 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         cellsOpen = open;
         cellsPage = page;
         for (Parts.Cell c : cells) {
+            if (c.index < 0) { c.setTag(this); if (c.getVisibility() == View.VISIBLE) c.setVisibility(View.INVISIBLE); continue; }
             int n = c.index % geo.per;
-            float cx = geo.cellX(n) + (c.index / geo.per - page) * 360, cy = geo.cellY(n) - 11, e = Geo.clamp(open * 1.34f - (n >> 2) * .07f - (n % 4) * .04f, 0, 1), E = e * (2 - e);
+            float cx = geo.cellX(n) + (c.index / geo.per - page) * 360, cy = geo.cellY(n) - 11, e = Geo.clamp(open * (1.14f + .07f * (geo.row.length - 1)) - (n >> 2) * .07f - (n % 4) * .04f, 0, 1), E = e * (2 - e);
             c.setTag(this);
             boolean on = e > 0 && cx > -45 && cx < 405 && c != awayCell;
             if ((c.getVisibility() == View.VISIBLE) != on) c.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
@@ -1308,7 +1450,7 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
             c.setTranslationY((Y - 42) * U);
             c.setScaleX(k);
             c.setScaleY(k);
-            c.setAlpha(e * (leaving ? ringA : 1));
+            c.setAlpha(e * (leaving ? ringA : 1) * (1 - (leaving ? .6f : dragging && c == pickCell ? 1 : .88f) * lifted));
         }
         if (dots.at != page) { dots.at = page; dots.invalidate(); }
     }
@@ -1319,6 +1461,9 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
 
     private void buzz(int k) { root.performHapticFeedback(k); }
 
+    /** The front app was picked by the name under it. */
+    private boolean byName;
+
     private void begin(float tx, float ty) {
         touched = SystemClock.uptimeMillis();
         x0 = x = tx; y0 = y = ty;
@@ -1327,16 +1472,17 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         down = true;
         moved = turning = paging = pulling = held = false;
         pickSlot = null;
+        byName = false;
         pickCell = null;
         pickGalaxy = pickHole = false;
         hurry();
         if (away != null || clockAway || fx.dive >= 0 || fx.boot >= 0) return;
         if (statsOn) { stats(false); held = true; return; }
         float best = 1e9f;
-        for (Orbit.Slot b : orbit.slots) { float d = (float) Math.hypot(tx - b.x, ty - b.y), r = b.icon > .2f ? Math.max(42, b.r * 1.45f) : Math.max(28, b.r * 1.15f); if (app(b) != null && d < r && d - 6 * b.r < best) { best = d - 6 * b.r; pickSlot = b; } }
-        if (pickSlot == null && open > .6f) for (Parts.Cell c : cells) { int n = c.index % geo.per; if (c.index / geo.per == Math.round(page) && Math.abs(tx - geo.cellX(n)) < 41 && Math.abs(ty - geo.cellY(n)) < 41) pickCell = c; }
+        if (open < .6f) for (Orbit.Slot b : orbit.slots) { float d = (float) Math.hypot(tx - b.x, ty - b.y), r = b.icon > .2f ? Math.max(42, b.r * 1.45f) : Math.max(28, b.r * 1.15f); if (app(b) != null && d < r && d - 6 * b.r < best) { best = d - 6 * b.r; pickSlot = b; } }
+        if (pickSlot == null && open > .6f) for (Parts.Cell c : cells) { if (c.index < 0) continue; int n = c.index % geo.per; if (c.index / geo.per == Math.round(page) && Math.abs(tx - geo.cellX(n)) < 41 && Math.abs(ty - geo.cellY(n)) < 41) pickCell = c; }
         /* The name under the ring belongs to the app at the front. */
-        if (pickSlot == null && open < .1f && !sheetOn && Math.abs(ty - geo.labelY) < 20 && Math.abs(tx - 180) < 90 && app(orbit.front()) != null && name.getAlpha() > .5f) pickSlot = orbit.front();
+        if (pickSlot == null && open < .1f && !sheetOn && Math.abs(ty - geo.labelY) < 20 && Math.abs(tx - 180) < 90 && app(orbit.front()) != null && name.getAlpha() > .5f) { pickSlot = orbit.front(); byName = true; }
         if (open < .4f && Math.abs(tx - 180) < 58 && ty > geo.galaxyY - 28 && ty < geo.appsY + 16 && pickSlot == null) pickGalaxy = true;
         if (pickSlot == null && open < .1f && !sheetOn && Math.hypot(tx - 180, ty - (geo.ch + z * .055f)) < 66 * geo.hs) pickHole = true;
         geo.at(tx, ty, z, ring);
@@ -1361,10 +1507,12 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
             moved = true;
             ui.removeCallbacks(hold);
             geo.at(x0, y0, z, ring);
+            /* A swipe up from the name means the drawer, not the ring. */
+            if (byName && !held && dy < 0 && Math.abs(dy) > Math.abs(dx)) { pickSlot = null; pulling = true; base = open; return; }
             boolean on = pickSlot != null || Math.abs(ring[1] - 1) < .24f && open < .5f;
             if (held) { if (pickSlot == null && pickCell == null) return; menu(null, null, 0, 0); lift(); return; }
             if (on) { turning = snap = true; geo.at(tx, ty, z, ring); ringLast = ring[0]; orbit.want = null; orbit.speed = 0; }
-            else if (open > .5f && Math.abs(dx) > Math.abs(dy)) { paging = true; base = page; }
+            else if (open > .5f && Math.abs(dx) > Math.abs(dy)) { paging = true; base = page; quiet(); }
             else if (Math.abs(dy) > Math.abs(dx) && (openTo == 0 ? dy < 0 : dy > 0)) { pulling = true; base = open; }
             else if (openTo == 0 && dy > 0 && Math.abs(dy) > Math.abs(dx)) { if (Shade.live != null && Shade.live.begin(x0 < 180)) shading = true; else shade(x0 < 180); }
             pickCell = null;
@@ -1412,6 +1560,7 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
         if (!down || moved) return;
         if (pickHole) { held = true; buzz(HapticFeedbackConstants.LONG_PRESS); stats(true); return; }
         App a = pickSlot != null ? app(pickSlot) : pickCell != null ? pickCell.app : null;
+        if (a != null && a.key.charAt(0) == '!') return;
         if (a == null) { if (open < .1f && !pickGalaxy && away == null) { held = true; buzz(HapticFeedbackConstants.LONG_PRESS); customize(true); } return; }
         held = true;
         buzz(HapticFeedbackConstants.LONG_PRESS);
@@ -1464,7 +1613,8 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
 
     private void lift() {
         dragApp = pickSlot != null ? app(pickSlot) : pickCell != null ? pickCell.app : null;
-        if (dragApp == null) return;
+        if (dragApp == null || dragApp.key.charAt(0) == '!') { dragApp = null; return; }
+        quiet();
         dragMine = pickSlot != null;
         dragging = true;
         if (dragMine) pickSlot.gap = true; else pickCell.setAlpha(.3f);
@@ -1520,6 +1670,7 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 mine = false;
                 if (onMenu(e) || on(tip, e) || sheetOn && on(sheet, e)) return false;
+                if (openTo == 1 && menu.getVisibility() != VISIBLE && tip == null && !down && (on(findX, e) || on(find, e) || on(job, e))) return false;
                 if (!sheetOn && menu.getVisibility() != VISIBLE && onWidget(e)) { mine = true; wx = e.getX(); wy = e.getY(); return false; }
                 return true;
             }
@@ -1542,6 +1693,35 @@ public final class Home extends Activity implements Choreographer.FrameCallback,
                 default:
             }
             return true;
+        }
+    }
+
+    /** On a tablet lying down the design keeps a phone's shape in the middle. The sky goes on beside it, and a finger there counts too. */
+    private final class Sides extends FrameLayout {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        Sides(Context c) { super(c); setWillNotDraw(false); setBackgroundColor(0xff030202); }
+
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            int l = root.getLeft();
+            if (l < 2) return;
+            float w = getWidth() / U, h = getHeight() / U;
+            java.util.Random r = new java.util.Random(12);
+            for (int i = Math.round(520 * w / 360); i > 0; i--) {
+                float x = r.nextFloat() * getWidth(), y = r.nextFloat() * h * U, s = (.6f + r.nextFloat() * 1.1f) * U * .36f, k = r.nextFloat();
+                if (x > l && x < root.getRight()) continue;
+                p.setColor(0xfff2e6);
+                p.setAlpha(Math.round(255 * (.12f + .75f * k * k * k)));
+                c.drawCircle(x, y, s, p);
+            }
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            MotionEvent m = MotionEvent.obtain(e);
+            m.offsetLocation(-root.getLeft(), 0);
+            boolean b = root.onTouchEvent(m);
+            m.recycle();
+            return b;
         }
     }
 }

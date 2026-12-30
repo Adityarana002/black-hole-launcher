@@ -63,7 +63,7 @@ final class Style {
             had[0] = null;
             if (b == null || b == root || b.isInTouchMode() || b instanceof android.widget.EditText) return;
             b.setDefaultFocusHighlightEnabled(false);
-            float u = root.getResources().getDisplayMetrics().widthPixels / 360f;
+            float u = Geo.screen(root.getContext())[0];
             /* Whole panels and backgrounds are no buttons: a line round half the screen says nothing. */
             if (b.getHeight() > 260 * u) return;
             g.setStroke(Math.round(2 * u), accent);

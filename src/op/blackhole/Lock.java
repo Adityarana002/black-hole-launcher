@@ -345,6 +345,7 @@ public final class Lock extends Activity implements Choreographer.FrameCallback 
         @Override public boolean onTouchEvent(MotionEvent e) {
             if (leaving) return true;
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return true;
+            if (v == null) return true;
             v.addMovement(e);
             float dx = (e.getX() - x0) / U, dy = (e.getY() - y0) / U;
             if (e.getActionMasked() == MotionEvent.ACTION_MOVE) {

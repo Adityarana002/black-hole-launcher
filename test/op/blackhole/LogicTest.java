@@ -10,9 +10,9 @@ public class LogicTest {
         for (float h : new float[]{640, 700, 720, 760, 780, 800, 840, 900, 1000}) {
             Geo g = new Geo(h);
             float[] o = new float[4];
-            ok(g.per == (h < 720 ? 8 : 16), "places per page " + h);
-            for (int i = 1; i < g.row.length; i++) ok(g.row[i] - g.row[i - 1] >= 80, "rows clear of each other " + h);
-            for (float z : new float[]{g.homeZ, g.appsZ}) for (float t = 0; t < 7; t += .05f) {
+            ok(g.per >= 20 && g.per <= 28, "places per page " + h);
+            for (int i = 1; i < g.row.length; i++) ok(g.row[i] - g.row[i - 1] >= 95, "rows clear of each other " + h);
+            for (float z : new float[]{g.homeZ}) for (float t = 0; t < 7; t += .05f) {
                 g.ring(t, 1, Geo.ringScale(z), 0, o);
                 ok(o[0] > 12 && o[0] < 348, "ring inside the screen " + h);
                 float[] q = new float[2];

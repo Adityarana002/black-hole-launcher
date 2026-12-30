@@ -35,7 +35,8 @@ public final class Hub extends Activity {
         Style.own(getWindow());
         Style.load(this);
         android.util.DisplayMetrics m = getResources().getDisplayMetrics();
-        U = Math.min(m.widthPixels, m.heightPixels) / 360f;
+        /* A tablet gets a readable column in the middle, not a giant phone. */
+        U = Math.min(Math.min(m.widthPixels, m.heightPixels) / 360f, m.density * 1.35f);
         ScrollView s = new ScrollView(this);
         s.setVerticalScrollBarEnabled(false);
         s.setDefaultFocusHighlightEnabled(false);
@@ -45,7 +46,8 @@ public final class Hub extends Activity {
         s.setOnApplyWindowInsetsListener((v, i) -> { v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom() + px(20)); return i; });
         LinearLayout all = new LinearLayout(this);
         all.setOrientation(LinearLayout.VERTICAL);
-        all.setPadding(px(16), 0, px(16), 0);
+        int side = Math.max(px(16), Math.round((m.widthPixels - 328 * U) / 2));
+        all.setPadding(side, 0, side, 0);
         hole = new Hole();
         all.addView(hole, new LinearLayout.LayoutParams(-1, px(236)));
         list = new LinearLayout(this);
@@ -70,7 +72,8 @@ public final class Hub extends Activity {
     private int px(float v) { return Math.round(v * U); }
 
     /** It is on when it is the home screen and hasn't been switched off here. */
-    private boolean on() { return Style.prefs(this).getBoolean("skin", true) && Custom.home(this); }
+    /** In the Play version it is on exactly when it is the home app, also after a change of mind. */
+    private boolean on() { return (!Flavor.FULL || Style.prefs(this).getBoolean("skin", true)) && Custom.home(this); }
 
     private void build(boolean first) {
         SharedPreferences p = Style.prefs(this);
@@ -190,7 +193,7 @@ public final class Hub extends Activity {
             FrameLayout k = new FrameLayout(Hub.this);
             boolean lit = strong && state != 0;
             k.setBackground(flat(lit ? Style.accent : 0x1fffffff, 14));
-            Panel.Icon i = new Panel.Icon(Hub.this, icon, 20);
+            Panel.Icon i = new Panel.Icon(Hub.this, icon, 20).unit(U);
             i.tint(lit ? Style.onAccent : -1);
             k.addView(i, new FrameLayout.LayoutParams(-1, -1));
             addView(k, new LayoutParams(px(38), px(38)));
@@ -203,7 +206,7 @@ public final class Hub extends Activity {
             l.rightMargin = px(8);
             addView(w, l);
             if (state >= 0) addView(new Knob(state == 1), new LayoutParams(px(46), px(28)));
-            else { Panel.Icon n = new Panel.Icon(Hub.this, R.drawable.i_right, 18); n.tint(Style.muted); addView(n, new LayoutParams(px(22), px(22))); }
+            else { Panel.Icon n = new Panel.Icon(Hub.this, R.drawable.i_right, 18).unit(U); n.tint(Style.muted); addView(n, new LayoutParams(px(22), px(22))); }
             setContentDescription(name + (state < 0 ? "" : state == 1 ? ", on" : ", off") + (more == null ? "" : ". " + more));
             setFocusable(true);
             setOnClickListener(v -> { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); r.run(); });

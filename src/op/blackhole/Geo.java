@@ -7,7 +7,7 @@ final class Geo {
     /** The spot on the ring nearest to you. */
     static final float AF = (float) Math.atan2(1, KY * Math.tan(RO));
 
-    final float real, vh, pad, ch, cy, hs, as, homeZ, appsZ, galaxyY, appsY, labelY, dateY, clockTop;
+    final float real, vh, pad, ch, cy, hs, homeZ, galaxyY, appsY, labelY, dateY, clockTop;
     final boolean small;
     final float[] row;
     final int per;
@@ -16,18 +16,18 @@ final class Geo {
         this.real = real;
         vh = Math.max(640, Math.min(900, real));
         pad = (real - vh) / 2;
-        float vb = vh - 780, sf = vb * .5f, c = 398 + sf, rg = vh < 700 ? 82 : 92;
+        float vb = vh - 780, sf = vb * .5f, c = 398 + sf;
         small = vh < 720;
         ch = 393 + sf + pad;
         cy = c + pad;
         hs = Math.min(1, (vh - 138 - 40 - 398 - sf) / 185);
-        float[] r = small ? new float[]{130, vh - 120} : new float[]{130, 130 + rg, 680 + vb - rg + (rg > 90 ? 2 : 0), 680 + vb};
+        /* The drawer has the whole screen for itself: as many rows as fit without crowding. */
+        float end = vh - (small ? 108 : 100);
+        float[] r = new float[1 + Math.round((end - 130) / 112)];
         per = r.length * 4;
-        as = Math.min(172 / 225f, Math.min((c - r[r.length / 2 - 1] - 68) / 100, (r[r.length / 2] - 68 - c) / 150));
-        for (int i = 0; i < r.length; i++) r[i] += pad;
+        for (int i = 0; i < r.length; i++) r[i] = pad + 130 + (end - 130) * i / (r.length - 1);
         row = r;
         homeZ = 225 * hs;
-        appsZ = 225 * as;
         galaxyY = 670 + vb + pad;
         appsY = 708 + vb + pad;
         dateY = 69 + pad;

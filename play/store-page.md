@@ -33,7 +33,8 @@ Tap an app and it falls into the hole as it opens. When you come back, the hole 
 
 Getting around
 • Swipe around the ring to spin it. Six apps show at a time and the rest follow.
-• Swipe up, or tap the galaxy, to see all your apps from A to Z.
+• Swipe up, or tap the galaxy, to see all your apps from A to Z, and search them by name.
+• If your phone has work apps, they get their own page behind a briefcase button.
 • Hold an app to put it on the ring, take it off, see its App info or uninstall it.
 • Drag an app from the list to the exact place you want on the ring.
 • Tap the black hole to fly through to a second universe with its own ring of apps. In the Auto colour, that one is blue.
@@ -53,10 +54,10 @@ Privacy
 The app has no ads, no tracking and no account. It doesn't have the internet permission, so it can't send your data anywhere itself. It reads the list of apps on your phone to show and open them. That list isn't sent to us or anyone else.
 
 Good to know before you install
-• Needs Android 8 or later and OpenGL ES 3.0.
+• Needs Android 10 or later and OpenGL ES 3.0.
 • Made for phones held upright. On a tablet it keeps a phone's shape in the middle.
 • The app's own text is in English.
-• It has no folders, icon packs, notification dots or app search.
+• It has no folders, icon packs, or notification dots.
 
 Setting it up and going back
 Open Black Hole, turn it on, and choose it as your home app on the page that opens. To go back, turn it off the same way and choose the home app you had before. To uninstall it, turn it off first. On some Xiaomi, Redmi and POCO phones, swipe gestures change to three buttons while another home app is on. That comes from the phone, not from Black Hole.
@@ -102,7 +103,7 @@ Done. Upload the eight pictures from `pictures/screens` in this order. They're 1
 | :-- | :-- |
 | 01-home | Home screen with a glowing black hole and six app planets on a ring around it |
 | 02-fall | An app planet stretching towards the black hole as it opens |
-| 03-apps | All apps from A to Z as small planets above and below the black hole |
+| 03-apps | All apps from A to Z as small planets under a search bar |
 | 04-second | A blue black hole with a different set of apps on its ring |
 | 05-font | The Customize panel with eight clock fonts to choose from |
 | 06-light | A pink and blue sky wallpaper with date and battery cards under the clock |
